@@ -34,3 +34,10 @@
 - Répétition directe des espaces et des séparateurs des tableaux, et suppression d'une lecture redondante de longueur de cellule.
 - Trois tests de formatage et un benchmark synthétique autonome ajoutés ; exécution et gains non vérifiés.
 - Documentation des mesures attendues dans PERFORMANCE.md.
+
+## 3.1.7-custom.2-dev — phase 2, lot 2
+
+- Calcul commun de l’espacement des titres et des séparateurs, accès simplifié aux cellules et répétition directe des espaces après contrôle de la largeur.
+- Réutilisation des trois fonctions de couleur pendant un affichage de l’historique. Un changement de thème est pris en compte à l’affichage suivant.
+- 33 tests réussis dans Greybel-RS, dont deux nouveaux tests de rendu. Conservation du registre des 53 commandes, de la licence MIT et des crédits.
+- Sur 15 essais simulés, la médiane de dix historiques synthétiques passe de 98,818 à 89,771 ms depuis le lot 1. Création et bandeau mesurés à 0,082 ms en médiane, sans gain établi au démarrage. [Résultats et limites](PERFORMANCE.md).

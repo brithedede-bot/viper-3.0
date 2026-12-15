@@ -6,5 +6,5 @@ end function
 
 viperTablePad = function (value, spaces)
     if spaces <= 0 then return value
-    return value + viperTableRepeat(" ", spaces)
+    return value + (" " * spaces)
 end function

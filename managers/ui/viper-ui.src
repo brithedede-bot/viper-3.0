@@ -432,7 +432,7 @@ ViperUi.init = function ()
     print()
 end function
 ViperUi.displayTable = function (keys, items)
-    themeManger = self.mediator.getExtension("themeManager")
+    themeManager = self.mediator.getExtension("themeManager")
     longestItemPerKey = {}
 
     for key in keys
@@ -447,45 +447,47 @@ ViperUi.displayTable = function (keys, items)
     end for
 
     keysString = ""
+    separatorString = ""
     for key in keys
-        keysString = keysString + themeManger.colorText(THEME_COLORS.HIGHLIGHT, viperTablePad(key.upper(), longestItemPerKey[key] - key.len + 2))
+        padding = longestItemPerKey[key] - key.len + 2
+        keysString = keysString + themeManager.colorText(THEME_COLORS.HIGHLIGHT, viperTablePad(key.upper(), padding))
+        separator = viperTableRepeat("-", key.len)
+        separatorString = separatorString + themeManager.colorText(THEME_COLORS.SECONDARY, viperTablePad(separator, padding))
     end for
     print keysString
+    print separatorString
 
-    seperatorString = ""
-    for key in keys
-        string = viperTableRepeat("-", key.len)
-        seperatorString = seperatorString + themeManger.colorText(THEME_COLORS.SECONDARY, viperTablePad(string, longestItemPerKey[key] - string.len + 2))
+    for item in items
+        line = ""
+        for key in keys
+            cell = item[key]
+            value = cell.text
+            line = line + cell.color(viperTablePad(value, longestItemPerKey[key] - value.len + 2))
+        end for
+        print line
     end for
-print seperatorString
-
-for item in items
-    string = ""
-    for key in keys
-        keyRes = viperTablePad(item[key].text, longestItemPerKey[key] - item[key].text.len + 2)
-        string = string + item[key].color(keyRes)
-    end for
-    print string
-end for
 end function
 ViperUi.history = function(commands)
     themeManager = self.mediator.getExtension("themeManager")
     keys = ["id", "command", "args"]
 
+    idColor = @themeManager.color(THEME_COLORS.WARNING)
+    commandColor = @themeManager.color(THEME_COLORS.INFO)
+    argsColor = @themeManager.color(THEME_COLORS.SECONDARY)
     i = 0
     handleGetItem = function(command)
         result = {}
         result.id = {
             "text": str(i),
-            "color": @themeManager.color(THEME_COLORS.WARNING)
+            "color": @idColor
         }
         result.command = {
             "text": command[0].name,
-            "color": @themeManager.color(THEME_COLORS.INFO)
+            "color": @commandColor
         }
         result.args = {
             "text": command[1],
-            "color": @themeManager.color(THEME_COLORS.SECONDARY)
+            "color": @argsColor
         }
         outer.i = outer.i + 1
         return result

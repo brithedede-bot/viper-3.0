@@ -1,4 +1,6 @@
-# Validation de la branche custom/phase-1-stability
+# Validation de Viper Custom Edition
+
+## Phase 1 — custom/phase-1-stability
 
 Les tests utilisent [Greybel-RS](https://github.com/brithedede-bot/greybel-rs) au commit `dd0eebce8ff4ea651a0241267815ea5c503ca48e`, compilé avec `cargo build --locked -p greybel-cli`. Le binaire indique `greybel 0.2.0`.
 
@@ -53,3 +55,19 @@ Le joueur a indiqué avoir effectué un Build et lancé Viper depuis la branche 
 - Les installateurs de production de Viper n'ont pas fait l'objet de la comparaison automatisée octet par octet ; celle-ci concerne uniquement le projet inoffensif décrit plus haut.
 - Le nouveau libellé de version `3.1.7-custom.1` est une modification d'affichage postérieure aux neuf essais ; son affichage reste à vérifier au prochain démarrage.
 - Ces résultats ne constituent pas une validation exhaustive des 53 commandes.
+
+## Phase 2 — custom/phase-2-performance
+
+Avec le même Greybel-RS corrigé (`dd0eebc`), `greybel execute test.src` a terminé avec le code 0, sans échec signalé. Les groupes et le parent `reduce` sont exclus du décompte.
+
+| Révision | Tests élémentaires réussis |
+|---|---:|
+| Phase 1 fusionnée, `509f45e` | 28/28 |
+| Lot 1, `20e0fce` | 31/31 |
+| Lot 2 | 33/33 |
+
+Les trois tests du lot 1 vérifient les espaces, les séparateurs et la parité avec la boucle historique. Les deux tests de `tests/ui.test.src` réussissent aussi en les ajoutant à la copie de référence du lot 1. Ils interceptent les chaînes avant rendu et vérifient les balises, les espaces de fin, les en-têtes, les séparateurs, l’ordre inverse et la numérotation de l’historique, un changement de thème, un tableau vide, une ligne vide et une valeur de 128 caractères.
+
+Les cinq exécutions de `tests/benchmark-table.src` sur chacun des deux lots ont confirmé la parité. Les 55 sorties de `tests/benchmark-ui.src` coïncident ligne par ligne après exclusion des deux durées et normalisation du numéro de version de phase 1. Le bandeau conserve les crédits. Les médianes du lot 2 sont de 0,082 ms pour la création et le bandeau et de 89,771 ms pour dix historiques. Voir [le protocole et les résultats](PERFORMANCE.md).
+
+Le contrôle statique de `commands.src` sur `abd97b2`, `509f45e` et `20e0fce` retrouve les 53 noms distincts dans le même ordre et l’empreinte SHA-256 indiquée plus haut. Le lot 2 conserve à l’identique `commands.src` et `LICENSE` de la phase 1. Les commandes n’ont pas été exécutées individuellement. Les neuf essais en jeu de phase 1 restent historiques. Le contrôle visuel de la phase 2 dans Grey Hack reste à faire.

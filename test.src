@@ -30,3 +30,6 @@ import_code("./tests/macro.test.src")
 
 import_code("./utils/table-format.src")
 import_code("./tests/table-format.test.src")
+
+import_code("./managers/ui/viper-ui.src")
+import_code("./tests/ui.test.src")

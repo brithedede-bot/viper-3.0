@@ -1,0 +1,57 @@
+// Capture des balises avant leur interprétation par le terminal.
+uiTestLines = []
+uiTestPrint = function(line = "")
+    uiTestLines.push(line)
+end function
+
+newTestUi = function()
+    globals.uiTestLines = []
+    ui = new ViperUi
+    theme = ThemeManager.New()
+    mediator = new ExtensionMediator
+    mediator.extensions = {}
+    mediator.addExtension("themeManager", theme)
+    mediator.addExtension("viperUi", ui)
+    return ui
+end function
+
+uiHistoryTest = function()
+    ui = newTestUi()
+    originalPrint = @print
+    globals.print = @uiTestPrint
+    ui.history([[{"name": "abc"}, ""], [{"name": "123456789"}, "valeur"]])
+    theme = ui.mediator.getExtension("themeManager")
+    theme.colors = theme.colors + {"info": "#123456", "highlight": "#abcdef"}
+    ui.history([[{"name": "abc"}, ""]])
+    ui.history([])
+    globals.print = @originalPrint
+
+    expect(uiTestLines.len).toBe(9)
+    expect(uiTestLines[0]).toBe("<color=#c3201f>ID  </color><color=#c3201f>COMMAND    </color><color=#c3201f>ARGS    </color>")
+    expect(uiTestLines[1]).toBe("<color=#343434>--  </color><color=#343434>-------    </color><color=#343434>----    </color>")
+    expect(uiTestLines[2]).toBe("<color=#fffc33>1   </color><color=#058fab>123456789  </color><color=#343434>valeur  </color>")
+    expect(uiTestLines[3]).toBe("<color=#fffc33>0   </color><color=#058fab>abc        </color><color=#343434>        </color>")
+    expect(uiTestLines[4]).toBe("<color=#abcdef>ID  </color><color=#abcdef>COMMAND  </color><color=#abcdef>ARGS  </color>")
+    expect(uiTestLines[6]).toBe("<color=#fffc33>0   </color><color=#123456>abc      </color><color=#343434>      </color>")
+    expect(uiTestLines[7]).toBe(uiTestLines[4])
+    expect(uiTestLines[8]).toBe(uiTestLines[5])
+end function
+test "history layout, colors, theme change and empty table", @uiHistoryTest
+
+uiTableTest = function()
+    ui = newTestUi()
+    longName = "a" * 128
+    theme = ui.mediator.getExtension("themeManager")
+    paint = @theme.color(THEME_COLORS.SUCCESS)
+    originalPrint = @print
+    globals.print = @uiTestPrint
+    ui.displayTable(["x"], [{"x": {"text": "", "color": @paint}}, {"x": {"text": longName, "color": @paint}}])
+    globals.print = @originalPrint
+
+    expect(uiTestLines.len).toBe(4)
+    expect(uiTestLines[0]).toBe("<color=#c3201f>X" + (" " * 129) + "</color>")
+    expect(uiTestLines[1]).toBe("<color=#343434>-" + (" " * 129) + "</color>")
+    expect(uiTestLines[2]).toBe("<color=#0f0>" + (" " * 130) + "</color>")
+    expect(uiTestLines[3]).toBe("<color=#0f0>" + longName + "  </color>")
+end function
+test "one column with blank and long rows", @uiTableTest
