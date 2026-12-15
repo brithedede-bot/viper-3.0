@@ -28,3 +28,9 @@
 - Numéro de version distinct dans le bandeau de démarrage pour différencier le fork de la version originale.
 - Documentation des neuf essais manuels réussis dans Grey Hack, rapportés par le joueur le 15 décembre 2026.
 - Validation manuelle des macros, de la configuration et du thème encore à effectuer ; aucune revendication de validation exhaustive.
+
+## 3.1.7-custom.2-dev — phase 2, lot 1
+
+- Répétition directe des espaces et des séparateurs des tableaux, et suppression d'une lecture redondante de longueur de cellule.
+- Trois tests de formatage et un benchmark synthétique autonome ajoutés ; exécution et gains non vérifiés.
+- Documentation des mesures attendues dans PERFORMANCE.md.
