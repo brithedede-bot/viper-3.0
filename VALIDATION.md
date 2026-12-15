@@ -70,4 +70,23 @@ Les trois tests du lot 1 vérifient les espaces, les séparateurs et la parité 
 
 Les cinq exécutions de `tests/benchmark-table.src` sur chacun des deux lots ont confirmé la parité. Les 55 sorties de `tests/benchmark-ui.src` coïncident ligne par ligne après exclusion des deux durées et normalisation du numéro de version de phase 1. Le bandeau conserve les crédits. Les médianes du lot 2 sont de 0,082 ms pour la création et le bandeau et de 89,771 ms pour dix historiques. Voir [le protocole et les résultats](PERFORMANCE.md).
 
-Le contrôle statique de `commands.src` sur `abd97b2`, `509f45e` et `20e0fce` retrouve les 53 noms distincts dans le même ordre et l’empreinte SHA-256 indiquée plus haut. Le lot 2 conserve à l’identique `commands.src` et `LICENSE` de la phase 1. Les commandes n’ont pas été exécutées individuellement. Les neuf essais en jeu de phase 1 restent historiques. Le contrôle visuel de la phase 2 dans Grey Hack reste à faire.
+Le contrôle statique de `commands.src` sur `abd97b2`, `509f45e` et `20e0fce` retrouve les 53 noms distincts dans le même ordre et l’empreinte SHA-256 indiquée plus haut. Le lot 2 conserve à l’identique `commands.src` et `LICENSE` de la phase 1. Les commandes n’ont pas été exécutées individuellement. Les neuf essais en jeu de phase 1 restent historiques. Le contrôle visuel de la phase 2 est documenté ci-dessous.
+
+## Phase 2 — validation manuelle dans Grey Hack, 15 décembre 2026
+
+Le joueur a déclaré les dix essais suivants réussis, avec le bandeau de développement `3.1.7-custom.2-dev`. Référence distante au moment de la validation : `ecf77ba8f6e5bf37ba3a9c8d0c7d61588fa9661d` (SHA local non communiqué). Ces essais n'ont pas été réexécutés indépendamment.
+
+| Test | Résultat déclaré |
+| --- | --- |
+| Démarrage sans erreur | Réussi |
+| Version 3.1.7-custom.2-dev affichée | Réussi |
+| Affichage de help | Réussi |
+| Affichage de ls | Réussi |
+| Affichage de history | Réussi |
+| Affichage de targets | Réussi |
+| Affichage de libs | Réussi |
+| Alignement des colonnes | Réussi |
+| Couleurs correctes | Réussi |
+| Commande clear | Réussi |
+
+Le libellé final `3.1.7-custom.2` est une modification d'affichage postérieure à ces essais. Il reste à vérifier au prochain démarrage. Les 33 tests simulés et les mesures de PERFORMANCE.md portent sur la révision de développement. Aucun gain de vitesse en jeu ni de mémoire en octets n'a été mesuré. Les contrôles manuels de la phase 1 encore ouverts ne sont pas réputés réalisés.
