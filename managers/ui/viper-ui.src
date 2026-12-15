@@ -1,6 +1,7 @@
 import_code("../../facades/computer-objects/file.src")
 import_code("../../libs/functional.src")
 import_code("../theme/theme-manager.src")
+import_code("../../utils/table-format.src")
 
 COLORS = {
     "RED": "#c3201f",
@@ -10,13 +11,6 @@ COLORS = {
     "GRAY": "#343434",
     "WHITE": "#fff"
 }
-
-addSpaceString = function (string, spaces)
-    for i in range(0, spaces - 1)
-        string = string + " "
-    end for
-    return string
-end function
 
 viperCoolText = "
 <color=#343434>##################################################</color>
@@ -434,11 +428,11 @@ end function
 ViperUi.init = function ()
     print(viperCoolText)
     print()
-    print "<color=" + COLORS.GRAY + ">" + "<color=" + COLORS.RED + ">" + "Version" + "</color>" + ": " + "<color=" + COLORS.GREEN + ">" + "3.1.7-custom.1" + "</color>" + "</color>"
+    print "<color=" + COLORS.GRAY + ">" + "<color=" + COLORS.RED + ">" + "Version" + "</color>" + ": " + "<color=" + COLORS.GREEN + ">" + "3.1.7-custom.2" + "</color>" + "</color>"
     print()
 end function
 ViperUi.displayTable = function (keys, items)
-    themeManger = self.mediator.getExtension("themeManager")
+    themeManager = self.mediator.getExtension("themeManager")
     longestItemPerKey = {}
 
     for key in keys
@@ -447,53 +441,53 @@ ViperUi.displayTable = function (keys, items)
 
     for item in items
         for key in keys
-            if item[key].text.len > longestItemPerKey[key] then longestItemPerKey[key] = item[key].text.len
+            cellLength = item[key].text.len
+            if cellLength > longestItemPerKey[key] then longestItemPerKey[key] = cellLength
         end for
     end for
 
     keysString = ""
+    separatorString = ""
     for key in keys
-        keysString = keysString + themeManger.colorText(THEME_COLORS.HIGHLIGHT, addSpaceString(key.upper(), longestItemPerKey[key] - key.len + 2))
+        padding = longestItemPerKey[key] - key.len + 2
+        keysString = keysString + themeManager.colorText(THEME_COLORS.HIGHLIGHT, viperTablePad(key.upper(), padding))
+        separator = viperTableRepeat("-", key.len)
+        separatorString = separatorString + themeManager.colorText(THEME_COLORS.SECONDARY, viperTablePad(separator, padding))
     end for
     print keysString
+    print separatorString
 
-    seperatorString = ""
-    for key in keys
-        string = ""
-        for i in range(0, key.len - 1)
-            string = string + "-"
+    for item in items
+        line = ""
+        for key in keys
+            cell = item[key]
+            value = cell.text
+            line = line + cell.color(viperTablePad(value, longestItemPerKey[key] - value.len + 2))
         end for
-        seperatorString = seperatorString + themeManger.colorText(THEME_COLORS.SECONDARY, addSpaceString(string, longestItemPerKey[key] - string.len + 2))
+        print line
     end for
-print seperatorString
-
-for item in items
-    string = ""
-    for key in keys
-        keyRes = addSpaceString(item[key].text, longestItemPerKey[key] - item[key].text.len + 2)
-        string = string + item[key].color(keyRes)
-    end for
-    print string
-end for
 end function
 ViperUi.history = function(commands)
     themeManager = self.mediator.getExtension("themeManager")
     keys = ["id", "command", "args"]
 
+    idColor = @themeManager.color(THEME_COLORS.WARNING)
+    commandColor = @themeManager.color(THEME_COLORS.INFO)
+    argsColor = @themeManager.color(THEME_COLORS.SECONDARY)
     i = 0
     handleGetItem = function(command)
         result = {}
         result.id = {
             "text": str(i),
-            "color": @themeManager.color(THEME_COLORS.WARNING)
+            "color": @idColor
         }
         result.command = {
             "text": command[0].name,
-            "color": @themeManager.color(THEME_COLORS.INFO)
+            "color": @commandColor
         }
         result.args = {
             "text": command[1],
-            "color": @themeManager.color(THEME_COLORS.SECONDARY)
+            "color": @argsColor
         }
         outer.i = outer.i + 1
         return result

@@ -28,3 +28,22 @@
 - Numéro de version distinct dans le bandeau de démarrage pour différencier le fork de la version originale.
 - Documentation des neuf essais manuels réussis dans Grey Hack, rapportés par le joueur le 15 décembre 2026.
 - Validation manuelle des macros, de la configuration et du thème encore à effectuer ; aucune revendication de validation exhaustive.
+
+## 3.1.7-custom.2-dev — phase 2, lot 1
+
+- Répétition directe des espaces et des séparateurs des tableaux, et suppression d'une lecture redondante de longueur de cellule.
+- Trois tests de formatage et un benchmark synthétique autonome ajoutés ; exécution et gains non vérifiés.
+- Documentation des mesures attendues dans PERFORMANCE.md.
+
+## 3.1.7-custom.2-dev — phase 2, lot 2
+
+- Calcul commun de l’espacement des titres et des séparateurs, accès simplifié aux cellules et répétition directe des espaces après contrôle de la largeur.
+- Réutilisation des trois fonctions de couleur pendant un affichage de l’historique. Un changement de thème est pris en compte à l’affichage suivant.
+- 33 tests réussis dans Greybel-RS, dont deux nouveaux tests de rendu. Conservation du registre des 53 commandes, de la licence MIT et des crédits.
+- Sur 15 essais simulés, la médiane de dix historiques synthétiques passe de 98,818 à 89,771 ms depuis le lot 1. Création et bandeau mesurés à 0,082 ms en médiane, sans gain établi au démarrage. [Résultats et limites](PERFORMANCE.md).
+
+## 3.1.7-custom.2 — préparation de la fusion
+
+- Dix essais manuels de présentation et de démarrage déclarés réussis dans Grey Hack le 15 décembre 2026 (voir VALIDATION.md).
+- Retrait du suffixe de développement dans le bandeau. Aucun changement fonctionnel supplémentaire.
+- Les mesures de performance restent celles des charges synthétiques du simulateur ; aucun gain en jeu ni en octets de mémoire n'est revendiqué.
