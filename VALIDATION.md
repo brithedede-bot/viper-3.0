@@ -90,3 +90,16 @@ Le joueur a déclaré les dix essais suivants réussis, avec le bandeau de déve
 | Commande clear | Réussi |
 
 Le libellé final `3.1.7-custom.2` est une modification d'affichage postérieure à ces essais. Il reste à vérifier au prochain démarrage. Les 33 tests simulés et les mesures de PERFORMANCE.md portent sur la révision de développement. Aucun gain de vitesse en jeu ni de mémoire en octets n'a été mesuré. Les contrôles manuels de la phase 1 encore ouverts ne sont pas réputés réalisés.
+
+## Phase 3 — custom/phase-3-interface
+
+Base fusionnée `9ce8150`. Avec Greybel-RS corrigé `dd0eebc`, `greybel execute test.src` a réussi 33 tests sur la base puis **38/38** sur la branche, sans échec et avec le code de sortie 0. Les cinq nouveaux cas couvrent la lecture JSON et le retour aux valeurs par défaut, le rejet des réglages invalides sans application partielle, l’alignement compact et large, l’aide en fiches et l’invite linéaire avec thème personnalisé.
+
+Les 541 lignes du bandeau et de l’historique synthétique de `tests/benchmark-ui.src` coïncident avec la sortie de référence de phase 2 après normalisation de la version et exclusion des durées. Le registre conserve l’empreinte des 53 noms ordonnés. Ces contrôles portent sur l’interface isolée dans le simulateur.
+
+### À vérifier dans Grey Hack
+
+1. Sans clé `ui`, vérifier le bandeau `3.1.7-custom.3-dev`, l’invite classique et les colonnes de `help` et `history`.
+2. Dans une copie de test, appliquer [l’exemple compact](INTERFACE.md), relancer et vérifier les fiches, l’invite, les couleurs du thème et l’espacement de l’historique.
+3. Essayer `wide`, puis une valeur inconnue pour `density`. Vérifier le diagnostic, le retour aux réglages par défaut et la conservation des autres préférences.
+4. Remettre `ui` à `{}` et vérifier la présentation après redémarrage.

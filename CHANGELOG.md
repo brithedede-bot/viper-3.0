@@ -47,3 +47,9 @@
 - Dix essais manuels de présentation et de démarrage déclarés réussis dans Grey Hack le 15 décembre 2026 (voir VALIDATION.md).
 - Retrait du suffixe de développement dans le bandeau. Aucun changement fonctionnel supplémentaire.
 - Les mesures de performance restent celles des charges synthétiques du simulateur ; aucun gain en jeu ni en octets de mémoire n'est revendiqué.
+
+## 3.1.7-custom.3-dev — phase 3, personnalisation du terminal
+
+- Trois [préférences facultatives](INTERFACE.md) règlent l’espacement des tableaux, l’aide en fiches et l’invite sur une ligne.
+- La présentation d’origine reste celle par défaut. Une option invalide déclenche un diagnostic avant toute application du bloc `ui`.
+- 38 tests réussis dans le simulateur, dont cinq nouveaux cas d’interface. Validation en jeu à effectuer.

@@ -55,3 +55,84 @@ uiTableTest = function()
     expect(uiTestLines[3]).toBe("<color=#0f0>" + longName + "  </color>")
 end function
 test "one column with blank and long rows", @uiTableTest
+
+uiPreferencesTest = function()
+    ui = newTestUi()
+    config = parse("{""ui"":{""density"":""compact"",""help"":""cards"",""prompt"":""line""},""extra"":42}")
+    before = toJSON(config)
+    expect(ui.configure(config) isa Error).toBe(false)
+    expect(ui.columnGap).toBe(1)
+    expect(ui.helpLayout).toBe("cards")
+    expect(ui.promptLayout).toBe("line")
+    expect(toJSON(config)).toBe(before)
+    ui.configure({})
+    expect(ui.columnGap).toBe(2)
+    expect(ui.helpLayout).toBe("table")
+    expect(ui.promptLayout).toBe("classic")
+end function
+test "ui preferences round trip and reset", @uiPreferencesTest
+
+uiInvalidPreferencesTest = function()
+    ui = newTestUi()
+    for invalid in [null, [], 42, {"density": []}, {"density": "tiny"}, {"help": "invalid"}, {"density": "wide", "help": "cards", "prompt": null}]
+        expect(ui.configure({"ui": invalid}) isa Error).toBe(true)
+        expect(ui.columnGap).toBe(2)
+        expect(ui.helpLayout).toBe("table")
+        expect(ui.promptLayout).toBe("classic")
+    end for
+end function
+test "invalid ui preferences never apply partially", @uiInvalidPreferencesTest
+
+uiDensityTest = function()
+    ui = newTestUi()
+    originalPrint = @print
+    globals.print = @uiTestPrint
+    for density in ["compact", "wide"]
+        ui.configure({"ui": {"density": density}})
+        ui.history([[{"name": "abc"}, ""]])
+    end for
+    globals.print = @originalPrint
+    expect(uiTestLines.len).toBe(6)
+    expect(uiTestLines[0]).toBe("<color=#c3201f>ID </color><color=#c3201f>COMMAND </color><color=#c3201f>ARGS </color>")
+    expect(uiTestLines[1]).toBe("<color=#343434>-- </color><color=#343434>------- </color><color=#343434>---- </color>")
+    expect(uiTestLines[2]).toBe("<color=#fffc33>0  </color><color=#058fab>abc     </color><color=#343434>     </color>")
+    expect(uiTestLines[3]).toBe("<color=#c3201f>ID   </color><color=#c3201f>COMMAND   </color><color=#c3201f>ARGS   </color>")
+    expect(uiTestLines[5]).toBe("<color=#fffc33>0    </color><color=#058fab>abc       </color><color=#343434>       </color>")
+end function
+test "compact and wide tables preserve alignment", @uiDensityTest
+
+uiCardsTest = function()
+    ui = newTestUi()
+    commands = [
+        {"name": "demo", "description": "Exemple", "hasPermissions": true, "parameters": [{"name": "nom", "type": "string", "required": true}]},
+        {"name": "autre", "description": "Suite", "hasPermissions": false, "parameters": []}
+    ]
+    originalPrint = @print
+    globals.print = @uiTestPrint
+    ui.help(commands)
+    ui.configure({"ui": {"help": "cards"}})
+    ui.help(commands)
+    globals.print = @originalPrint
+    expect(uiTestLines.len).toBe(10)
+    expect(uiTestLines[0]).toBe("<color=#c3201f>COMMAND  </color><color=#c3201f>ARGUMENTS  </color><color=#c3201f>DESCRIPTION  </color>")
+    expect(uiTestLines[4]).toBe("<color=#0f0>demo</color> <color=#058fab>[nom] </color>")
+    expect(uiTestLines[5]).toBe("  <color=#fff>Exemple</color>")
+    expect(uiTestLines[6]).toBe("")
+    expect(uiTestLines[7]).toBe("<color=#c3201f>autre</color>")
+    expect(uiTestLines[8]).toBe("  <color=#fff>Suite</color>")
+end function
+test "help cards preserve order, arguments and colors", @uiCardsTest
+
+uiLineTest = function()
+    ui = newTestUi()
+    session = {"handler": {"user": "test", "name": "demo", "path": "/exemple", "type": "shell"}, "data": {"ip": {"public": "A", "local": "B"}}}
+    classic = ui.displaySession(session)
+    expect(classic.indexOf("<pos=4.95>") != null).toBe(true)
+    ui.configure({"ui": {"prompt": "line"}})
+    theme = ui.mediator.getExtension("themeManager")
+    theme.colors = theme.colors + {"info": "#abcdef"}
+    expect(ui.displaySession(session)).toBe("<color=#abcdef>test@demo</color> [A] [B] <color=#fff>/exemple</color> (<color=#0f0>shell</color>) $ ")
+    ui.configure({})
+    expect(ui.displaySession(session)).toBe(classic)
+end function
+test "single line prompt preserves fields and honors theme", @uiLineTest

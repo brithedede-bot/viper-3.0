@@ -34,6 +34,25 @@ viperCoolText = "
 ViperUi = {}
 ViperUi.singleton = null
 ViperUi.mediator = null
+ViperUi.columnGap = 2
+ViperUi.helpLayout = "table"
+ViperUi.promptLayout = "classic"
+ViperUi.configure = function(config)
+    preferences = {}
+    if config.hasIndex("ui") then preferences = config.ui
+    if typeof(preferences) != "map" then return Error.New("viper-config.json: ui must be an object")
+
+    gaps = {"compact": 1, "normal": 2, "wide": 3}
+    options = {"density": "normal", "help": "table", "prompt": "classic"} + preferences
+    if typeof(options.density) != "string" then return Error.New("ui.density must be a string")
+    if not gaps.hasIndex(options.density) then return Error.New("ui.density: compact, normal or wide")
+    if options.help != "table" and options.help != "cards" then return Error.New("ui.help: table or cards")
+    if options.prompt != "classic" and options.prompt != "line" then return Error.New("ui.prompt: classic or line")
+
+    self.columnGap = gaps[options.density]
+    self.helpLayout = options.help
+    self.promptLayout = options.prompt
+end function
 ViperUi.ls = function(children)
     themeManager = self.mediator.getExtension("themeManager")
 
@@ -396,6 +415,16 @@ ViperUi.help = function (commands)
     end function
     items = map(commands, @handleGetItem)
 
+    if self.helpLayout == "cards" then
+        for item in items
+            title = item.command.color(item.command.text)
+            if item.arguments.text != "" then title = title + " " + item.arguments.color(item.arguments.text)
+            print title
+            print "  " + item.description.color(item.description.text)
+            print()
+        end for
+        return
+    end if
     self.displayTable(keys, items)
 end function
 ViperUi.fileSystem = function(file, depth = 0)
@@ -422,17 +451,24 @@ ViperUi.displaySession = function(session)
     ip = session.data.ip
     name = "file"
     if handler.type != "file" then name = handler.name
+    if self.promptLayout == "line" then
+        identity = themeManger.colorText(THEME_COLORS.INFO, handler.user + "@" + name)
+        location = themeManger.colorText(THEME_COLORS.TEXT, handler.path)
+        kind = themeManger.colorText(THEME_COLORS.SUCCESS, handler.type)
+        return identity + " [" + ip.public + "] [" + ip.local + "] " + location + " (" + kind + ") $ "
+    end if
     result = "<color=" + COLORS.GRAY + "><pos=4.95>———(" + handler.user + "@" + "<color=" + COLORS.RED + ">" + name + "</color>" + ")——[" + "<color=" + COLORS.RED + ">" + ip.public + "</color>" + "]——[" + ip.local + "]——[" + "<color=" + COLORS.RED + ">" + handler.path + "</color>" + "]——[" + "<color=" + COLORS.GREEN + ">" + handler.type + "</color>" + "]<voffset=-0.35em><pos=0><rotate=90>—<pos=0><voffset=-0.7em>—<pos=0><voffset=-1.05em>—<rotate=0><pos=4.95><voffset=-1.4em>——<#c3201f>$</color></color> "
     return result
 end function
 ViperUi.init = function ()
     print(viperCoolText)
     print()
-    print "<color=" + COLORS.GRAY + ">" + "<color=" + COLORS.RED + ">" + "Version" + "</color>" + ": " + "<color=" + COLORS.GREEN + ">" + "3.1.7-custom.2" + "</color>" + "</color>"
+    print "<color=" + COLORS.GRAY + ">" + "<color=" + COLORS.RED + ">" + "Version" + "</color>" + ": " + "<color=" + COLORS.GREEN + ">" + "3.1.7-custom.3-dev" + "</color>" + "</color>"
     print()
 end function
 ViperUi.displayTable = function (keys, items)
     themeManager = self.mediator.getExtension("themeManager")
+    gap = self.columnGap
     longestItemPerKey = {}
 
     for key in keys
@@ -449,7 +485,7 @@ ViperUi.displayTable = function (keys, items)
     keysString = ""
     separatorString = ""
     for key in keys
-        padding = longestItemPerKey[key] - key.len + 2
+        padding = longestItemPerKey[key] - key.len + gap
         keysString = keysString + themeManager.colorText(THEME_COLORS.HIGHLIGHT, viperTablePad(key.upper(), padding))
         separator = viperTableRepeat("-", key.len)
         separatorString = separatorString + themeManager.colorText(THEME_COLORS.SECONDARY, viperTablePad(separator, padding))
@@ -462,7 +498,7 @@ ViperUi.displayTable = function (keys, items)
         for key in keys
             cell = item[key]
             value = cell.text
-            line = line + cell.color(viperTablePad(value, longestItemPerKey[key] - value.len + 2))
+            line = line + cell.color(viperTablePad(value, longestItemPerKey[key] - value.len + gap))
         end for
         print line
     end for

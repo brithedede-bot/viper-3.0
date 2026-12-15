@@ -88,6 +88,8 @@ init = function()
     if configResult isa Error then
         print("Configuration: " + configResult.message)
     else
+        uiResult = viperUi.configure(configManager.config)
+        if uiResult isa Error then print("Interface: " + uiResult.message)
         themeManager = extensionMediator.getExtension("themeManager")
         themeResult = themeManager.init()
         if themeResult isa Error then print("Theme: " + themeResult.message)
